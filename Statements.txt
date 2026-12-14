@@ -1,0 +1,257 @@
+def OpenMultiplication.Factors.{u_2} : {B : Type u_2} → [NonUnitalNormedRing B] → B → B → B → ℝ → ℝ → Prop :=
+fun {B} [NonUnitalNormedRing B] a b c r s => ∃ x y, ‖x - a‖ < r ∧ ‖y - b‖ < s ∧ x * y = c
+def OpenMultiplication.AtPair.{u_2} : {B : Type u_2} → [NonUnitalNormedRing B] → B → B → Prop :=
+fun {B} [NonUnitalNormedRing B] a b => ∀ (ε : ℝ), 0 < ε → ∃ δ, 0 < δ ∧ ∀ (c : B), ‖c - a * b‖ < δ → Factors a b c ε ε
+def OpenMultiplication.Commutes.{u_2} : (B : Type u_2) → [Mul B] → Prop :=
+fun B [Mul B] => ∀ (a b : B), a * b = b * a
+def OpenMultiplication.Reversible.{u_2} : (B : Type u_2) → [Mul B] → [Zero B] → Prop :=
+fun B [Mul B] [Zero B] => ∀ (a b : B), a * b = 0 → b * a = 0
+def OpenMultiplication.OpenMul.{u_2} : (B : Type u_2) → [NonUnitalNormedRing B] → Prop :=
+fun B [NonUnitalNormedRing B] => ∀ (a b : B), AtPair a b
+def OpenMultiplication.UniformMul.{u_2} : (B : Type u_2) → [NonUnitalNormedRing B] → Prop :=
+fun B [NonUnitalNormedRing B] => ∀ (ε : ℝ), 0 < ε → ∃ δ, 0 < δ ∧ ∀ (a b c : B), ‖c - a * b‖ < δ → Factors a b c ε ε
+def OpenMultiplication.SharpMul.{u_2} : (B : Type u_2) → [NonUnitalNormedRing B] → Prop :=
+fun B [NonUnitalNormedRing B] => ∀ (a b c : B) (r s : ℝ), 0 < r → 0 < s → ‖c - a * b‖ < r * s → Factors a b c r s
+def OpenMultiplication.ScalarOpen.{u_1} : (A : Type u_1) → [inst : NormedRing A] → [NormedAlgebra ℂ A] → ℝ → Prop :=
+fun A [NormedRing A] [NormedAlgebra ℂ A] ρ =>
+  ∀ (a b : A), (∃ z, a * b = z • 1) → ∀ (c : A), ‖c - a * b‖ < ρ → Factors a b c (1 / 2) (1 / 2)
+def OpenMultiplication.DimLEOne.{u} : (X : Type u) → [TopologicalSpace X] → Prop :=
+fun X [TopologicalSpace X] =>
+  ∀ (S : Set X),
+    IsClosed S → ∀ (f : C(↑S, ℂ)), (∀ (x : ↑S), ‖f x‖ = 1) → ∃ g, (∀ (x : X), ‖g x‖ = 1) ∧ ∀ (x : ↑S), g ↑x = f x
+def OpenMultiplication.HasDimOneModel.{u} : (A : Type u) → [CStarAlgebra A] → Prop :=
+fun A [CStarAlgebra A] => ∃ X x, ∃ (_ : CompactSpace X) (_ : T2Space X), DimLEOne X ∧ Nonempty (A ≃⋆ₐ[ℂ] C(X, ℂ))
+structure OpenMultiplication.MatrixCompletion.{u_2, u_3} (D : Type u_2) (A : Type u_3) [NonUnitalCStarAlgebra D]
+  [NonUnitalCStarAlgebra A] : Type (max u_2 u_3)
+number of parameters: 4
+fields:
+  OpenMultiplication.MatrixCompletion.cell : ℕ → ℕ → D →ₗᵢ[ℂ] A
+  OpenMultiplication.MatrixCompletion.adj : ∀ (i j : ℕ) (x : D), star ((self.cell i j) x) = (self.cell j i) (star x)
+  OpenMultiplication.MatrixCompletion.mul : ∀ (i j l : ℕ) (x y : D),
+      (self.cell i j) x * (self.cell j l) y = (self.cell i l) (x * y)
+  OpenMultiplication.MatrixCompletion.disjoint : ∀ (i j k l : ℕ),
+      j ≠ k → ∀ (x y : D), (self.cell i j) x * (self.cell k l) y = 0
+  OpenMultiplication.MatrixCompletion.dense : DenseRange fun L =>
+      (List.map (fun t => (self.cell t.1 t.2.1) t.2.2) L).sum
+constructor:
+  OpenMultiplication.MatrixCompletion.mk.{u_2, u_3} {D : Type u_2} {A : Type u_3} [NonUnitalCStarAlgebra D]
+    [NonUnitalCStarAlgebra A] (cell : ℕ → ℕ → D →ₗᵢ[ℂ] A)
+    (adj : ∀ (i j : ℕ) (x : D), star ((cell i j) x) = (cell j i) (star x))
+    (mul : ∀ (i j l : ℕ) (x y : D), (cell i j) x * (cell j l) y = (cell i l) (x * y))
+    (disjoint : ∀ (i j k l : ℕ), j ≠ k → ∀ (x y : D), (cell i j) x * (cell k l) y = 0)
+    (dense : DenseRange fun L => (List.map (fun t => (cell t.1 t.2.1) t.2.2) L).sum) : MatrixCompletion D A
+def OpenMultiplication.MatrixStable.{u_2} : (A : Type u_2) → [NonUnitalCStarAlgebra A] → Prop :=
+fun A [NonUnitalCStarAlgebra A] => Nonempty (MatrixCompletion A A)
+OpenMultiplication.openMul_iff_isOpenMap.{u_1} {A : Type u_1} [NonUnitalNormedRing A] :
+  OpenMul A ↔ IsOpenMap fun p => p.1 * p.2
+OpenMultiplication.proposition_2_1_ii.{u_1} {A : Type u_1} [NormedRing A] [NormedAlgebra ℂ A] [NormOneClass A]
+  [CompleteSpace A] (h : ∀ (a b : A), a * b = 0 → AtPair a b) :
+  Dense {a | IsUnit a} ∧
+    DirectlyFinite A ∧
+      Reversible A ∧
+        (∀ (e : A), IsIdempotentElem e → ∀ (x : A), e * x = x * e) ∧ ∀ (a b : A), a * b = 0 → ∀ (z : A), a * z * b = 0
+OpenMultiplication.GroupL1.coeff.{u_2} (G : Type u_2) [Group G] : GroupL1 G ≃ₗᵢ[ℂ] ↥(lp (fun x => ℂ) 1)
+def OpenMultiplication.GroupL1.symbol : (a : ℤ → ℂ) → (Summable fun j => ‖a j‖) → C(Circle, ℂ) :=
+fun a ha => { toFun := fun z => ∑' (j : ℤ), a j * ↑z ^ j, continuous_toFun := ⋯ }
+def OpenMultiplication.GroupL1.wiener.{u_1} : {G : Type u_1} → [inst : Group G] → G → (ℤ → ℂ) → GroupL1 G :=
+fun {G} [Group G] t a => ∑' (j : ℤ), a j • (GroupL1.masses G).δ (t ^ j)
+OpenMultiplication.GroupL1.coeff_mul.{u_1} {G : Type u_1} [Group G] (T U : GroupL1 G) (k : G) :
+  ↑((GroupL1.coeff G) (T * U)) k = ∑' (g : G), ↑((GroupL1.coeff G) T) g * ↑((GroupL1.coeff G) U) (g⁻¹ * k)
+OpenMultiplication.GroupL1.coeff_norm.{u_1} {G : Type u_1} [Group G] (T : GroupL1 G) :
+  ∑' (g : G), ‖↑((GroupL1.coeff G) T) g‖ = ‖T‖
+OpenMultiplication.GroupL1.coeff_push.{u_1, u_2} {G : Type u_1} {H : Type u_2} [Group G] [Group H] (ρ : G →* H)
+  (x : GroupL1 G) (h : H) :
+  ↑((GroupL1.coeff H) ((GroupL1.push ρ) x)) h = ∑' (g : ↑{g | ρ g = h}), ↑((GroupL1.coeff G) x) ↑g
+OpenMultiplication.GroupL1.norm_push_le.{u_1, u_2} {G : Type u_1} {H : Type u_2} [Group G] [Group H] (ρ : G →* H)
+  (x : GroupL1 G) : ‖(GroupL1.push ρ) x‖ ≤ ‖x‖
+OpenMultiplication.GroupL1.push_lift.{u_1, u_2} {G : Type u_1} {H : Type u_2} [Group G] [Group H] (ρ : G →* H)
+  (hρ : Function.Surjective ⇑ρ) (y : GroupL1 H) : ∃ x, (GroupL1.push ρ) x = y ∧ ‖x‖ = ‖y‖
+OpenMultiplication.GroupL1.push_mul.{u_1, u_2} {G : Type u_1} {H : Type u_2} [Group G] [Group H] (ρ : G →* H)
+  (x y : GroupL1 G) : (GroupL1.push ρ) (x * y) = (GroupL1.push ρ) x * (GroupL1.push ρ) y
+OpenMultiplication.GroupL1.push_wiener.{u_1, u_2} {G : Type u_1} {H : Type u_2} [Group G] [Group H] (ρ : G →* H) (t : G)
+  (a : ℤ → ℂ) (ha : Summable fun j => ‖a j‖) : (GroupL1.push ρ) (GroupL1.wiener t a) = GroupL1.wiener (ρ t) a
+OpenMultiplication.GroupL1.lift_rational_bound.{u_1} {G : Type u_1} [Group G] (t : G)
+  (ht : ¬IsOfFinOrder (Group.Abelianization.of t)) (a b : ℤ → ℂ) (ha : Summable fun j => ‖a j‖)
+  (hb : Summable fun j => ‖b j‖) (k : ℤ) (c : ℂ) (r : ℝ)
+  (h :
+    ∀ (X Y : GroupL1 (Multiplicative ℚ)),
+      X * Y = c • (GroupL1.masses (Multiplicative ℚ)).δ (Multiplicative.ofAdd 1 ^ k) →
+        r ≤ max ‖X - GroupL1.wiener (Multiplicative.ofAdd 1) a‖ ‖Y - GroupL1.wiener (Multiplicative.ofAdd 1) b‖)
+  (x y : GroupL1 G) :
+  x * y = c • (GroupL1.masses G).δ (t ^ k) → r ≤ max ‖x - GroupL1.wiener t a‖ ‖y - GroupL1.wiener t b‖
+OpenMultiplication.GroupL1.phase_limit (U : Ultrafilter ℕ) {c : ℕ → ℂ} {α : ℝ} (hc : ∀ (n : ℕ), ‖c n‖ = α) :
+  ∃ c₀, ‖c₀‖ = α ∧ Filter.Tendsto c (↑U) (nhds c₀)
+OpenMultiplication.GroupL1.atom_product_limit.{u_1} {G : Type u_1} [Group G] (U : Ultrafilter ℕ)
+  [DecidableEq ((↑U).Germ G)] {a b : ℕ → GroupL1 G} {M N : ℝ} (ha : L1Bound (GroupL1.family a) M)
+  (hb : L1Bound (GroupL1.family b) N) (w : ℕ → G) {c : ℕ → ℂ} {c₀ : ℂ} (hc : Filter.Tendsto c (↑U) (nhds c₀))
+  (h : ∀ (n : ℕ), a n * b n = c n • (GroupL1.masses G).δ (w n)) (x : (↑U).Germ G) :
+  ∑' (y : (↑U).Germ G), atom U (GroupL1.family a) y * atom U (GroupL1.family b) (y⁻¹ * x) = if x = ↑w then c₀ else 0
+OpenMultiplication.chord_ne_zero {x u : ℂ} (h : ‖x - u‖ < ‖u‖ + ‖x‖) {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1) :
+  u + t • (x - u) ≠ 0
+OpenMultiplication.hasContinuousLog_of_closed_disc.{u_1} {X : Type u_1} [TopologicalSpace X] [CompactSpace X]
+  {f : X → ℂ} {u : ℂ} (hf : Continuous f) (hn : ∀ (x : X), f x ≠ 0) (hu : ∀ (x : X), ‖f x - u‖ ≤ ‖u‖) :
+  HasContinuousLog f
+OpenMultiplication.truncation_lower {x y w : ℂ} {M N ε : ℝ} (he : 0 < ε) (hx : ‖x‖ ≤ M) (hy : ‖y‖ ≤ N)
+  (hs : ε * (N + M) < ‖w‖ / 2) (herr : ‖x * y - w‖ < ‖w‖ / 2) : ε < ‖x‖ ∧ ε < ‖y‖
+OpenMultiplication.torus_obstruction_chord {P R : Circle × Circle → ℂ} (hP : Continuous P) (hR : Continuous R)
+  {z₁ z₂ : Circle} {u v c : ℂ} {m : ℤ} (hm : m ≠ 0) (hu : ∀ (ζ : Circle), ‖P (z₁, ζ) - u‖ < ‖u‖ + ‖P (z₁, ζ)‖)
+  (hv : ∀ (ζ : Circle), ‖R (z₂, ζ) - v‖ < ‖v‖ + ‖R (z₂, ζ)‖)
+  (hp : ∀ (z ζ : Circle), ‖P (z, ζ) * R (z, ζ) - c * ↑ζ ^ m‖ < ‖c‖) : False
+OpenMultiplication.transverse_endpoint.{u_1} {G : Type u_1} [Group G] [DecidableEq G] (e w : G) (p q : G → ℚ)
+  (hp : ∀ (a b : G), p (a * b) = p a + p b) (hq : ∀ (a b : G), q (a * b) = q a + q b) (pe : p e = 1) (qe : q e = 0)
+  (pw : p w = 0) (qw : q w = 1) {f g : G → ℂ} (hf : Summable fun x => ‖f x‖) (hg : Summable fun x => ‖g x‖) {c : ℂ}
+  (hc : c ≠ 0) (h : ∀ (x : G), ∑' (y : G), f y * g (y⁻¹ * x) = if x = w then c else 0) {u v : ℂ} {z₁ z₂ : Circle}
+  {r : ℝ} (hu : ∀ (χ : G →* Circle), χ e = z₁ → ‖fourier f χ - u‖ ≤ r)
+  (hv : ∀ (χ : G →* Circle), χ e = z₂ → ‖fourier g χ - v‖ ≤ r) (ru : r ≤ ‖u‖) (rv : r ≤ ‖v‖) : False
+OpenMultiplication.GroupL1.fibre_estimate_uniform.{u_1} {G : Type u_1} [Group G] (t : G) (τ : G → ℚ)
+  (hm : ∀ (x y : G), τ (x * y) = τ x + τ y) (he : τ t = 1) (a b : GroupL1 G) {u v : ℂ} {z₁ z₂ : Circle}
+  (hu : ∀ (χ : G →* Circle), χ t = z₁ → (GroupL1.fourierEval χ) a = u)
+  (hv : ∀ (χ : G →* Circle), χ t = z₂ → (GroupL1.fourierEval χ) b = v) {α r : ℝ} (hα : 0 < α) (ru : r ≤ ‖u‖)
+  (rv : r ≤ ‖v‖) :
+  ∃ K,
+    ∀ (k : ℤ),
+      K ≤ k.natAbs →
+        ∀ (c : ℂ), ‖c‖ = α → ∀ (A B : GroupL1 G), A * B = c • (GroupL1.masses G).δ (t ^ k) → r ≤ max ‖A - a‖ ‖B - b‖
+OpenMultiplication.GroupL1.rational_endpoint (a b : ℤ → ℂ) (ha : Summable fun j => ‖a j‖) (hb : Summable fun j => ‖b j‖)
+  {α : ℝ} (hα : 0 < α) :
+  ∃ K,
+    ∀ (k : ℤ),
+      K ≤ k.natAbs →
+        ∀ (c : ℂ),
+          ‖c‖ = α →
+            ∀ (A B : GroupL1 (Multiplicative ℚ)),
+              A * B = c • (GroupL1.masses (Multiplicative ℚ)).δ (Multiplicative.ofAdd 1 ^ k) →
+                min ‖GroupL1.symbol a ha‖ ‖GroupL1.symbol b hb‖ ≤
+                  max ‖A - GroupL1.wiener (Multiplicative.ofAdd 1) a‖ ‖B - GroupL1.wiener (Multiplicative.ofAdd 1) b‖
+OpenMultiplication.GroupL1.theoremA_quantitative.{u} (a b : ℤ → ℂ) (ha : Summable fun j => ‖a j‖)
+  (hb : Summable fun j => ‖b j‖) {α : ℝ} (hα : 0 < α) :
+  ∃ K,
+    ∀ (G : Type u) [inst : Group G] (t : G),
+      ¬IsOfFinOrder (Group.Abelianization.of t) →
+        ∀ (k : ℤ),
+          K ≤ k.natAbs →
+            ∀ (c : ℂ),
+              ‖c‖ = α →
+                ∀ (A B : GroupL1 G),
+                  A * B = c • (GroupL1.masses G).δ (t ^ k) →
+                    min ‖GroupL1.symbol a ha‖ ‖GroupL1.symbol b hb‖ ≤
+                      max ‖A - GroupL1.wiener t a‖ ‖B - GroupL1.wiener t b‖
+OpenMultiplication.GroupL1.endpoint_exclusion.{v} {G : Type v} [Group G] {t : G}
+  (ht : ¬IsOfFinOrder (Group.Abelianization.of t)) {a b : ℤ → ℂ} (ha : Summable fun j => ‖a j‖)
+  (hb : Summable fun j => ‖b j‖) {α : ℝ} (hα : 0 < α) :
+  have r := min ‖GroupL1.symbol a ha‖ ‖GroupL1.symbol b hb‖;
+  ∃ K,
+    ∀ (k : ℤ),
+      K ≤ k.natAbs →
+        ∀ (c : ℂ), ‖c‖ = α → ¬Factors (GroupL1.wiener t a) (GroupL1.wiener t b) (c • (GroupL1.masses G).δ (t ^ k)) r r
+OpenMultiplication.GroupL1.constant_symbol_bound.{u_1} {G : Type u_1} [Group G] (t : G)
+  (ht : ¬IsOfFinOrder (Group.Abelianization.of t)) (k : ℤ) (hk : k ≠ 0) {c : ℂ} (hc : c ≠ 0) (A B : GroupL1 G)
+  (h : A * B = c • (GroupL1.masses G).δ (t ^ k)) : 1 ≤ max ‖A - 1‖ ‖B - 1‖
+OpenMultiplication.GroupL1.obstruction.{u_1} {G : Type u_1} [Group G] (t : G)
+  (ht : ¬IsOfFinOrder (Group.Abelianization.of t)) : ∃ a b, a * b = 0 ∧ ¬AtPair a b
+OpenMultiplication.GroupL1.theoremA.{u_1} {G : Type u_1} [Group G] (t : G)
+  (ht : ¬IsOfFinOrder (Group.Abelianization.of t)) : ¬OpenMul (GroupL1 G)
+OpenMultiplication.GroupL1.every_zero_pair.{v} {G : Type v} [Group G] {t : G}
+  (ht : ¬IsOfFinOrder (Group.Abelianization.of t)) {a b : ℤ → ℂ} {ha : Summable fun j => ‖a j‖}
+  {hb : Summable fun j => ‖b j‖} (hu : GroupL1.symbol a ha ≠ 0) (hv : GroupL1.symbol b hb ≠ 0)
+  (hab : GroupL1.symbol a ha * GroupL1.symbol b hb = 0) : ¬AtPair (GroupL1.wiener t a) (GroupL1.wiener t b)
+OpenMultiplication.GroupL1.integers_not_open : ¬OpenMul (GroupL1 (Multiplicative ℤ))
+OpenMultiplication.GroupL1.theoremB.{u_1} {G : Type u_1} [Group G] (hn : ¬Commutes G) : ¬OpenMul (GroupL1 G)
+OpenMultiplication.GroupL1.reversible_iff.{u_2} {G : Type u_2} [Group G] : Reversible (GroupL1 G) ↔ Commutes G
+OpenMultiplication.GroupL1.asymmetric_pair.{u_2} {G : Type u_2} [Group G] (hn : ¬Commutes G) :
+  ∃ a c, a * c = 0 ∧ c * a ≠ 0
+OpenMultiplication.GroupL1.torsion_abelian.{v} {G : Type v} [Group G] (h : OpenMul (GroupL1 G)) :
+  Commutes G ∧ ∀ (t : G), IsOfFinOrder t
+OpenMultiplication.MatrixObstruction.proposition33.{u_1, u_2} {G : Type u_1} {E : Type u_2} [Group G]
+  [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] (π : G →* E →L[ℂ] E)
+  (hu : ∀ (g : G), π g ∈ unitary (E →L[ℂ] E)) (hirr : MatrixObstruction.Irreducible π) (hd : 2 ≤ Module.finrank ℂ E) :
+  ∃ a b z,
+    a ∈ MatrixObstruction.finitePart G ∧
+      b ∈ MatrixObstruction.finitePart G ∧
+        z ∈ MatrixObstruction.finitePart G ∧
+          (∀ (s : ℂ), s ≠ 0 → ∀ (A B : GroupL1 G), A * B = a * b + s • z → 1 ≤ max ‖A - a‖ ‖B - b‖) ∧ ¬AtPair a b
+OpenMultiplication.theoremC.{u_1} {A : Type u_1} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A] [NormOneClass A]
+  {ρ : ℝ} (hr : 0 < ρ) (h : ScalarOpen A ρ) :
+  Commutes A ∧
+    Topology.IsClosedEmbedding ⇑(WeakDual.gelfandTransform ℂ A) ∧
+      (WeakDual.gelfandTransform ℂ A).range.SeparatesPoints ∧
+        ∀ (z : A), ‖(WeakDual.gelfandTransform ℂ A) z‖ ≤ ‖z‖ ∧ ‖z‖ ≤ 1 / (4 * ρ) * ‖(WeakDual.gelfandTransform ℂ A) z‖
+OpenMultiplication.theoremC_best (K : ℝ)
+  (h : ∀ (ρ : ℝ), 0 < ρ → ScalarOpen ℂ ρ → ∀ (z : ℂ), ‖z‖ ≤ K / ρ * ‖(WeakDual.gelfandTransform ℂ ℂ) z‖) : 1 / 4 ≤ K
+OpenMultiplication.GroupL1.theoremD.{u_2} (G : Type u_2) [Group G] : UniformMul (GroupL1 G) ↔ Finite G ∧ Commutes G
+OpenMultiplication.theoremE.{u} :
+  (∀ (A : Type u) [inst : CStarAlgebra A],
+      (Reversible A ↔ Commutes A) ∧ (OpenMul A ↔ UniformMul A) ∧ (OpenMul A ↔ HasDimOneModel A)) ∧
+    ∀ (A : Type u) [inst : NonUnitalCStarAlgebra A],
+      MatrixStable A →
+        SharpMul A ∧
+          UniformMul A ∧
+            (Nontrivial A → ∀ (r s δ : ℝ), 0 < r → 0 < s → (∀ (c : A), ‖c‖ < δ → Factors 0 0 c r s) → δ ≤ r * s)
+OpenMultiplication.theoremEi.{u} {A : Type u} [CStarAlgebra A] : Reversible A ↔ Commutes A
+OpenMultiplication.theoremEii.{u} {A : Type u} [CStarAlgebra A] :
+  (OpenMul A ↔ UniformMul A) ∧ (OpenMul A ↔ HasDimOneModel A)
+OpenMultiplication.theoremEiii.{u_1} {A : Type u_1} [NonUnitalCStarAlgebra A] (h : MatrixStable A) :
+  SharpMul A ∧
+    UniformMul A ∧ (Nontrivial A → ∀ (r s δ : ℝ), 0 < r → 0 < s → (∀ (c : A), ‖c‖ < δ → Factors 0 0 c r s) → δ ≤ r * s)
+OpenMultiplication.sharpMul_compacts.{u_2} {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+  [CompleteSpace H] (h : ¬FiniteDimensional ℂ H) : SharpMul ↥(compacts H)
+OpenMultiplication.uniformMul_compacts.{u_2} {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+  [CompleteSpace H] (h : ¬FiniteDimensional ℂ H) : UniformMul ↥(compacts H)
+OpenMultiplication.extension_counterexample.{u_2} {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+  [CompleteSpace H] (h : ¬FiniteDimensional ℂ H) :
+  ∃ i q,
+    Isometry ⇑i ∧
+      Function.Exact ⇑i ⇑q ∧
+        Function.Surjective ⇑q ∧
+          Continuous ⇑q ∧
+            IsOpenMap ⇑q ∧ UniformMul ↥(compacts H) ∧ UniformMul ℂ ∧ ¬OpenMul (Unitization ℂ ↥(compacts H))
+OpenMultiplication.boundedOperators_not_open.{u_2} {H : Type u_2} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+  [CompleteSpace H] (h : ¬FiniteDimensional ℂ H) : ¬OpenMul (H →L[ℂ] H)
+OpenMultiplication.cyclic_invertible_at_pair.{u_1, u_3} {A : Type u_1} [NormedRing A] [NormedAlgebra ℂ A]
+  [NormOneClass A] [CompleteSpace A] {E : Type u_3} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+  [Nontrivial E] (π : A →ₐ[ℂ] E →L[ℂ] E) (hc : ∀ (a : A), ‖π a‖ ≤ ‖a‖) (v : E) (hv : ‖v‖ ≤ 1)
+  (hlift : ∀ (x : E), ‖x‖ = 1 → ∃ s, ‖s‖ ≤ 2 ∧ (π s) v = x) (b : A) (hb : (π b) v = 0) (hf : DirectlyFinite A)
+  (ha' : b - 1 ∈ closure {u | IsUnit u}) (hb' : b ∈ closure {u | IsUnit u}) (hop : AtPair (b - 1) b) :
+  IsUnit (π (b - 1))
+OpenMultiplication.theoremF.{u} {A : Type u} [NormedRing A] [NormedAlgebra ℂ A] [NormOneClass A] [CompleteSpace A]
+  (h : OpenMul A) :
+  (∀ (L : Ideal A), L.IsMaximal → Module.finrank ℂ (A ⧸ L) = 1) ∧
+    (∀ (a b : A), a * b - b * a ∈ Ring.jacobson A) ∧ (Ring.jacobson A = ⊥ → Commutes A)
+OpenMultiplication.theoremG.{u_1} {A : Type u_1} [NormedRing A] [NormedAlgebra ℂ A] [NormOneClass A] [CompleteSpace A]
+  (hop : OpenMul A) (φ : A →ₐ[ℂ] ℂ) :
+  (closure ↑(RingHom.ker φ ^ 2) = ↑(RingHom.ker φ) ∨
+      ∃ N,
+        2 ≤ N ∧
+          (∀ (n : ℕ), IsClosed ↑(RingHom.ker φ ^ n)) ∧
+            RingHom.ker φ ^ N = RingHom.ker φ ^ (N + 1) ∧
+              Nonempty ((A ⧸ RingHom.ker φ ^ N) ≃ₐ[ℂ] Polynomial ℂ ⧸ Ideal.span {Polynomial.X ^ N})) ∧
+    ∀ (a b : A) (n : ℕ), 0 < n → a * b - b * a ∈ closure ↑(RingHom.ker φ ^ n)
+OpenMultiplication.finite_decomposition.{u} {A : Type u} [NormedRing A] [NormedAlgebra ℂ A] [NormOneClass A]
+  [CompleteSpace A] [FiniteDimensional ℂ (A ⧸ Ring.jacobson A)] (hop : OpenMul A)
+  (hnil : IsNilpotent (Ring.jacobson A)) :
+  ∃ ι x n, (∀ (i : ι), 0 < n i) ∧ Nonempty (A ≃ₐ[ℂ] (i : ι) → Polynomial ℂ ⧸ Ideal.span {Polynomial.X ^ n i})
+OpenMultiplication.finite_classification.{u} {A : Type u} [NormedRing A] [NormedAlgebra ℂ A] [NormOneClass A]
+  [FiniteDimensional ℂ A] :
+  OpenMul A ↔
+    ∃ ι x n, (∀ (i : ι), 0 < n i) ∧ Nonempty (A ≃ₐ[ℂ] (i : ι) → Polynomial ℂ ⧸ Ideal.span {Polynomial.X ^ n i})
+OpenMultiplication.finite_open_iff_generator.{u} {A : Type u} [NormedRing A] [NormedAlgebra ℂ A] [NormOneClass A]
+  [FiniteDimensional ℂ A] : OpenMul A ↔ ∃ t, Function.Surjective ⇑(Polynomial.aeval t)
+OpenMultiplication.commutes_of_finite_commutator_span.{u_1} {A : Type u_1} [NormedRing A] [NormedAlgebra ℂ A]
+  [NormOneClass A] [CompleteSpace A] (hop : OpenMul A)
+  (hV : FiniteDimensional ℂ ↥(Submodule.span ℂ {z | ∃ a b, z = a * b - b * a})) : Commutes A
+OpenMultiplication.commutes_of_finite_radical.{u_1} {A : Type u_1} [NormedRing A] [NormedAlgebra ℂ A] [NormOneClass A]
+  [CompleteSpace A] (hop : OpenMul A) (hJ : FiniteDimensional ℂ ↥(Ring.jacobson A)) : Commutes A
+OpenMultiplication.proposition_7_1.{u_1} {A : Type u_1} [NormedRing A] [NormedAlgebra ℂ A] [NormOneClass A]
+  [CompleteSpace A] (hop : OpenMul A) (a : A) : spectralRadius ℂ (innerDerivation a) = 0
+OpenMultiplication.innerDerivation_root_tendsto_zero.{u_1} {A : Type u_1} [NormedRing A] [NormedAlgebra ℂ A]
+  [NormOneClass A] [CompleteSpace A] (hop : OpenMul A) (a : A) :
+  Filter.Tendsto (fun n => ‖innerDerivation a ^ n‖ ^ (1 / ↑n)) Filter.atTop (nhds 0)
+OpenMultiplication.proposition_7_2.{u} {A : Type u} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
+  [NormOneClass A] (hop : OpenMul A) (hZ : ZeroProductDetermined (A ⧸ Ring.jacobson A)) (x y : A) :
+  x * y - y * x ∈ ⨅ n, Submodule.topologicalClosure (Ring.jacobson A ^ (n + 1))
+OpenMultiplication.zeroProductDetermined_continuousMap.{u} (K : Type u) [TopologicalSpace K] [CompactSpace K] :
+  ZeroProductDetermined C(K, ℂ)
+OpenMultiplication.commutes_of_continuousMap_equiv.{u} {A : Type u} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A]
+  [NormOneClass A] {K : Type u} [TopologicalSpace K] [CompactSpace K] (hop : OpenMul A)
+  (e : (A ⧸ Ring.jacobson A) ≃A[ℂ] C(K, ℂ)) (h0 : ⨅ n, Submodule.topologicalClosure (Ring.jacobson A ^ (n + 1)) = ⊥) :
+  Commutes A

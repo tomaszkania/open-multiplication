@@ -1,0 +1,51 @@
+--- a/Open_multiplication.tex
++++ b/Open_multiplication.tex
+@@ -1588,7 +1588,7 @@
+ Let $L$ be a torsion-free discrete Abelian group, let $D$ be a pure subgroup
+ of $L$, and let $a\in\ell_1(D)$.  Suppose that $\chi\in\widehat D$ and
+ $\widehat a(\chi)\neq0$.  If $x\in\Inv\ell_1(L)$ satisfies
+-$\lVert x-a\rVert_1<|\widehat a(\chi)|$, then $\indm_L(x)\in D$.
++$\lVert x-a\rVert_1\leqslant|\widehat a(\chi)|$, then $\indm_L(x)\in D$.
+ \end{lemma}
+ 
+ \begin{proof}
+@@ -1602,13 +1602,16 @@
+ Hence
+ \[
+  |\widehat x(\gamma)-\widehat a(\chi)|
+- \leqslant\lVert x-a\rVert_1<|\widehat a(\chi)|
++ \leqslant\lVert x-a\rVert_1\leqslant|\widehat a(\chi)|
+  \qquad\forall\gamma\in F_\chi.
+ \]
+-The restriction $\widehat x|_{F_\chi}$ is therefore homotopic, through
+-non-vanishing functions, to the constant $\widehat a(\chi)$. The
+-straight-line homotopy remains in the open disc of radius
+-$|\widehat a(\chi)|$ about that non-zero constant.
++The straight-line homotopy from the constant $\widehat a(\chi)$ to
++$\widehat x|_{F_\chi}$ avoids zero. Indeed, for $0\leqslant s<1$,
++\[
++ \bigl|(1-s)\widehat a(\chi)+s\widehat x(\gamma)-\widehat a(\chi)\bigr|
++ \leqslant s|\widehat a(\chi)|<|\widehat a(\chi)|.
++\]
++At $s=1$ the assertion follows from the invertibility of $x$.
+ 
+ Purity of $D$ makes $L/D$ torsion-free.  Under
+ \eqref{eq:cohomology-index}, restriction from $\widehat L$ to $F_\chi$
+@@ -1662,7 +1665,7 @@
+ \(\widehat{u_{e_1}}(\chi_u)=u(\zeta)\) and
+ \(\widehat{v_{e_1}}(\chi_v)=v(\xi)\).
+ Since the distances in \eqref{eq:transverse-product} are at most
+-$r<\min\{|u(\zeta)|,|v(\xi)|\}$, Lemma~\ref{lem:fibre-index} gives
++$r=\min\{|u(\zeta)|,|v(\xi)|\}$, Lemma~\ref{lem:fibre-index} gives
+ $\indm_L(x),\indm_L(y)\in D$.
+ On the other hand, \eqref{eq:index-properties} and
+ \eqref{eq:transverse-product} yield
+@@ -1680,7 +1683,7 @@
+ \begin{remark}
+ For $u=v=1$ one may take $K=1$.  Indeed, push a putative factorisation to
+ $H=G_{\mathrm{ab}}/\Tor(G_{\mathrm{ab}})$ and write $e_0$ for the
+-non-zero image of $t$.  If both factors are at distance less than $r<1$
++non-zero image of $t$.  If both factors are at distance less than $1$
+ from $\delta_0$, their straight-line paths to $\delta_0$ stay invertible
+ by the Neumann series.  Both factors therefore have index zero, whereas
+ $\lambda\delta_{ke_0}$ has index $ke_0\neq0$ for $k\neq0$.
